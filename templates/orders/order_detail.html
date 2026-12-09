@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Order {{ order.order_number }} — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <div>
+        <span class="eyebrow">ORDER TRACKING</span>
+        <h1 class="section-title">{{ order.order_number }}</h1>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn-outline btn-sm">Download PDF Invoice</a>
+        {% if order.can_cancel %}
+        <form method="post" action="{% url 'orders:cancel_order' order.order_number %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm" style="border-color:var(--kd-danger);color:var(--kd-danger);">Cancel Order</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="panel">
+        <h2 style="font-size:24px;margin-bottom:16px;">Items</h2>
+        {% for item in order.items.all %}
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--kd-border);">
+          <div>
+            <strong>{{ item.product_name }}</strong>
+            <div style="font-size:12px;color:var(--kd-muted);">{{ item.variant_label }} · SKU {{ item.sku }} × {{ item.quantity }}</div>
+          </div>
+          <strong>{{ item.line_total|inr }}</strong>
+        </div>
+        {% endfor %}
+        <div style="margin-top:14px;display:grid;gap:6px;font-size:14px;">
+          <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>{{ order.subtotal|inr }}</span></div>
+          {% if order.discount_amount > 0 %}<div style="display:flex;justify-content:space-between;color:var(--kd-success);"><span>Discount</span><span>-{{ order.discount_amount|inr }}</span></div>{% endif %}
+          <div style="display:flex;justify-content:space-between;"><span>Shipping</span><span>{{ order.shipping_charge|inr }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:17px;border-top:1px solid var(--kd-border);padding-top:8px;"><strong>Total</strong><strong>{{ order.total_amount|inr }}</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel bg-beige" style="margin-bottom:20px;">
+          <h2 style="font-size:24px;margin-bottom:12px;">Status Timeline</h2>
+          {% for h in order.status_history.all %}
+          <div style="padding:8px 0;border-bottom:1px solid var(--kd-border);font-size:13px;">
+            <strong>{{ h.get_status_display }}</strong> · <span style="color:var(--kd-muted);">{{ h.created_at|date:"d M Y, h:i A" }}</span>
+            {% if h.note %}<div style="color:var(--kd-muted);">{{ h.note }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if order.shipment %}
+        <div class="panel">
+          <h2 style="font-size:22px;margin-bottom:10px;">Shipping &amp; Tracking</h2>
+          <p style="margin:0 0 6px;"><strong>Carrier:</strong> {{ order.shipment.carrier_name }}</p>
+          <p style="margin:0;"><strong>Tracking Number:</strong> {{ order.shipment.tracking_number|default:"Pending dispatch" }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

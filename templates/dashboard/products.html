@@ -1,0 +1,34 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load kalia_tags %}
+{% block title %}Products — Admin Studio{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <h1 style="font-size:32px;margin:0;">Products</h1>
+  <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary btn-sm">+ New Product</a>
+</div>
+<form method="get" style="display:flex;gap:10px;margin-bottom:18px;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by name or SKU..." class="form-control" style="max-width:320px;">
+  <button type="submit" class="btn btn-outline btn-sm">Search</button>
+</form>
+<div class="kd-table-wrap">
+  <table class="kd-table">
+    <thead><tr><th>Name</th><th>SKU</th><th>Collection</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td><strong>{{ p.name }}</strong></td>
+        <td>{{ p.sku }}</td>
+        <td>{{ p.category.name }}</td>
+        <td>{{ p.effective_price|inr }}</td>
+        <td>{{ p.total_stock }}</td>
+        <td>{% if p.is_active %}<span class="badge" style="background:var(--kd-success);">Active</span>{% else %}<span class="badge badge-danger">Archived</span>{% endif %}</td>
+        <td style="display:flex;gap:8px;">
+          <a href="{% url 'dashboard:product_edit' p.id %}" class="btn btn-outline btn-sm">Edit</a>
+          <form method="post" action="{% url 'dashboard:product_archive' p.id %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">{% if p.is_active %}Archive{% else %}Activate{% endif %}</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

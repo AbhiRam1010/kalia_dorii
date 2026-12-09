@@ -1,0 +1,80 @@
+{% load static kalia_tags %}
+<!DOCTYPE html>
+<html lang="{{ kd_lang|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KALIA DORI — Rooted in Faith. Crafted in Puri.{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}KALIA DORI is a luxury Indian cultural lifestyle house in Puri, Odisha — handcrafted neem wood idols, sacred brass puja essentials, traditional vastra, and contemporary Puri streetwear.{% endblock %}">
+  <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+
+  <!-- Open Graph Metadata -->
+  <meta property="og:site_name" content="KALIA DORI">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}KALIA DORI — Puri Heritage Luxury{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Rooted in Faith. Crafted in Puri. Handcrafted Odisha heritage, puja essentials, and contemporary cultural fashion.{% endblock %}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  {% block extra_meta %}{% endblock %}
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Oriya:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/kalia_dori.css' %}">
+  {% block extra_css %}{% endblock %}
+
+  {% if GOOGLE_ANALYTICS_ID %}
+  <!-- Google Analytics Placeholder -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ANALYTICS_ID }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ GOOGLE_ANALYTICS_ID }}');
+  </script>
+  {% endif %}
+  {% if META_PIXEL_ID %}
+  <!-- Meta Pixel Placeholder -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '{{ META_PIXEL_ID }}');
+    fbq('track', 'PageView');
+  </script>
+  {% endif %}
+</head>
+<body>
+  <div class="announcement-bar">
+    {% bi site_config.announcement_bar_en site_config.announcement_bar_or %}
+  </div>
+
+  {% include "partials/_navbar.html" %}
+
+  {% if messages %}
+  <div class="container messages-stack">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+
+  {% if WHATSAPP_NUMBER %}
+  <a class="whatsapp-float" href="https://wa.me/{{ WHATSAPP_NUMBER }}?text=Namaste%20KALIA%20DORI%20Concierge%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener" aria-label="WhatsApp Concierge">
+    <span>Concierge · WhatsApp</span>
+  </a>
+  {% endif %}
+
+  <script src="{% static 'js/kalia_dori.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

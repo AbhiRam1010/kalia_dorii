@@ -1,0 +1,23 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load kalia_tags %}
+{% block title %}Customers — Admin Studio{% endblock %}
+{% block content %}
+<h1 style="font-size:32px;margin-bottom:20px;">Patrons &amp; Customers</h1>
+<div class="kd-table-wrap">
+  <table class="kd-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td><strong>{{ c.get_full_name|default:c.username }}</strong></td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.phone|default:"—" }}</td>
+        <td>{{ c.order_count }}</td>
+        <td>{{ c.total_spent|default:0|inr }}</td>
+        <td>{{ c.date_joined|date:"d M Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Your Shopping Bag — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <span class="eyebrow">CURATED SELECTION</span>
+    <h1 class="section-title" style="margin-bottom:28px;">Your Shopping Bag</h1>
+
+    {% if totals.items %}
+    <div style="display:grid;grid-template-columns:1.5fr 0.9fr;gap:36px;align-items:start;">
+      <!-- Bag Items -->
+      <div class="kd-table-wrap">
+        <table class="kd-table">
+          <thead>
+            <tr>
+              <th>Creation</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in totals.items %}
+            <tr>
+              <td>
+                <div style="display:flex;gap:14px;align-items:center;">
+                  {% if item.variant.product.primary_image %}
+                    <img src="{{ item.variant.product.primary_image.image.url }}" alt="{{ item.variant.product.name }}" style="width:68px;height:82px;object-fit:cover;border:1px solid var(--kd-border);">
+                  {% endif %}
+                  <div>
+                    <div class="product-cat">{{ item.variant.product.category.name }}</div>
+                    <a href="{{ item.variant.product.get_absolute_url }}" style="font-family:var(--font-serif);font-size:20px;font-weight:600;">
+                      {{ item.variant.product.name }}
+                    </a>
+                    <div style="font-size:12px;color:var(--kd-muted);">
+                      {{ item.variant.size }} · {{ item.variant.colour }} · SKU {{ item.variant.sku }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ item.unit_price|inr }}</td>
+              <td>
+                <form method="post" action="{% url 'cart:update_item' item.id %}" style="display:flex;gap:6px;align-items:center;">
+                  {% csrf_token %}
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.variant.available_stock }}" class="form-control" style="width:72px;padding:7px 10px;">
+                  <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                </form>
+              </td>
+              <td><strong>{{ item.line_total|inr }}</strong></td>
+              <td>
+                <form method="post" action="{% url 'cart:remove_item' item.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="icon-btn" title="Remove">✕</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bag Summary -->
+      <div class="panel bg-beige">
+        <h2 style="font-size:26px;margin-bottom:18px;">Order Summary</h2>
+
+        <form method="post" action="{% url 'cart:apply_coupon' %}" style="margin-bottom:18px;">
+          {% csrf_token %}
+          <label class="form-label" for="coupon-code">Promotional Code</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="coupon-code" name="code" placeholder="e.g. PURI10" class="form-control" value="{% if totals.coupon %}{{ totals.coupon.code }}{% endif %}">
+            <button type="submit" class="btn btn-outline btn-sm">Apply</button>
+          </div>
+        </form>
+
+        {% if totals.coupon %}
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--kd-success);margin-bottom:14px;">
+          <span>Coupon <strong>{{ totals.coupon.code }}</strong> applied</span>
+          <form method="post" action="{% url 'cart:remove_coupon' %}">
+            {% csrf_token %}
+            <button type="submit" style="background:none;border:none;color:var(--kd-danger);text-decoration:underline;font-size:12px;">Remove</button>
+          </form>
+        </div>
+        {% endif %}
+
+        <div style="border-top:1px solid var(--kd-border-strong);padding-top:14px;display:grid;gap:10px;font-size:14px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Subtotal ({{ totals.item_count }} items)</span>
+            <strong>{{ totals.subtotal|inr }}</strong>
+          </div>
+          {% if totals.discount_amount > 0 %}
+          <div style="display:flex;justify-content:space-between;color:var(--kd-success);">
+            <span>Coupon Discount</span>
+            <strong>-{{ totals.discount_amount|inr }}</strong>
+          </div>
+          {% endif %}
+          <div style="display:flex;justify-content:space-between;">
+            <span>Estimated Shipping</span>
+            <strong>{% if totals.shipping_charge == 0 %}Complimentary{% else %}{{ totals.shipping_charge|inr }}{% endif %}</strong>
+          </div>
+          {% if not totals.shipping_info.is_free %}
+          <div style="font-size:12px;color:var(--kd-muted);">
+            Add {{ totals.shipping_info.amount_to_free_shipping|inr }} more for complimentary Pan-India insured shipping.
+          </div>
+          {% endif %}
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--kd-border-strong);padding-top:12px;font-size:18px;">
+            <strong>Total</strong>
+            <strong>{{ totals.total_amount|inr }}</strong>
+          </div>
+        </div>
+
+        <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-block" style="margin-top:20px;">
+          Proceed to Checkout
+        </a>
+        <a href="{% url 'catalog:shop' %}" class="btn btn-outline btn-block" style="margin-top:10px;">
+          Continue Exploring
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <div class="panel" style="text-align:center;padding:64px 24px;">
+      <h2 style="font-size:32px;margin-bottom:10px;">Your bag is currently empty</h2>
+      <p style="color:var(--kd-muted);margin-bottom:24px;">Discover hand-carved neem wood idols, sacred brassware, traditional vastra, and Puri streetwear.</p>
+      <a href="{% url 'catalog:shop' %}" class="btn btn-primary">Explore Collections</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

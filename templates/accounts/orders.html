@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Order History — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <span class="eyebrow">YOUR ORDERS</span>
+    <h1 class="section-title" style="margin-bottom:26px;">Order History &amp; Tracking</h1>
+
+    {% if orders %}
+    <div class="kd-table-wrap">
+      <table class="kd-table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Total</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ord in orders %}
+          <tr>
+            <td><strong>{{ ord.order_number }}</strong></td>
+            <td>{{ ord.created_at|date:"d M Y, h:i A" }}</td>
+            <td><span class="badge">{{ ord.get_status_display }}</span></td>
+            <td>{{ ord.get_payment_method_display }} · {{ ord.get_payment_status_display }}</td>
+            <td><strong>{{ ord.total_amount|inr }}</strong></td>
+            <td style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="{% url 'orders:order_detail' ord.order_number %}" class="btn btn-outline btn-sm">View &amp; Track</a>
+              <a href="{% url 'orders:order_invoice' ord.order_number %}" class="btn btn-outline btn-sm">PDF Invoice</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="panel" style="text-align:center;padding:48px;">
+      <p style="color:var(--kd-muted);margin-bottom:18px;">You have not placed any orders yet.</p>
+      <a href="{% url 'catalog:shop' %}" class="btn btn-primary">Explore Collections</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Create Account — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:540px;">
+    <div class="panel">
+      <span class="eyebrow">JOIN THE HOUSE</span>
+      <h1 style="font-size:34px;margin-bottom:8px;">Create Your Account</h1>
+      <p style="color:var(--kd-muted);font-size:14px;margin-bottom:24px;">Enjoy faster checkout, order tracking, and bilingual preferences.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <input
+            type="{{ field.field.widget.input_type|default:'text' }}"
+            name="{{ field.html_name }}"
+            id="{{ field.id_for_label }}"
+            value="{{ field.value|default:'' }}"
+            class="form-control"
+            {% if field.field.required %}required{% endif %}
+          >
+          {% if field.errors %}
+            <div style="color:var(--kd-danger);font-size:12px;margin-top:4px;">{{ field.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <div style="margin-top:18px;font-size:13px;text-align:center;">
+        Already registered? <a href="{% url 'accounts:login' %}" style="color:var(--kd-gold);">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

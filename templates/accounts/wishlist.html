@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <span class="eyebrow">SAVED CREATIONS</span>
+    <h1 class="section-title" style="margin-bottom:28px;">Your Wishlist</h1>
+    {% if wishlist_items %}
+      <div class="grid-4">
+        {% for w in wishlist_items %}
+          {% with product=w.product %}
+            {% include "partials/_product_card.html" %}
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel" style="text-align:center;padding:48px;">
+        <p style="color:var(--kd-muted);margin-bottom:18px;">Your wishlist is empty. Tap the heart icon on any piece to save it here.</p>
+        <a href="{% url 'catalog:shop' %}" class="btn btn-primary">Discover KALIA DORI</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

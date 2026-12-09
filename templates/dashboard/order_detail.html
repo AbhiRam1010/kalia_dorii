@@ -1,0 +1,44 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load kalia_tags %}
+{% block title %}Order {{ order.order_number }} — Admin Studio{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <h1 style="font-size:32px;margin:0;">{{ order.order_number }}</h1>
+  <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn-outline btn-sm" target="_blank">Print PDF Invoice</a>
+</div>
+<div class="grid-2" style="align-items:start;">
+  <div class="panel">
+    <h2 style="font-size:22px;margin-bottom:12px;">Update Status</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_status">
+      <div class="form-group">
+        <label class="form-label">Order Status</label>
+        <select name="status" class="form-control">
+          {% for val, label in status_choices %}<option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Note</label><input type="text" name="note" class="form-control" placeholder="e.g. Packed in Puri atelier"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+    </form>
+    <hr style="margin:22px 0;border-color:var(--kd-border);">
+    <h2 style="font-size:22px;margin-bottom:12px;">Tracking &amp; Dispatch</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_shipment">
+      <div class="form-group"><label class="form-label">Carrier</label><input type="text" name="carrier_name" value="{% if order.shipment %}{{ order.shipment.carrier_name }}{% else %}Delhivery Heritage Express{% endif %}" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Tracking Number</label><input type="text" name="tracking_number" value="{% if order.shipment %}{{ order.shipment.tracking_number }}{% endif %}" class="form-control"></div>
+      <button type="submit" class="btn btn-outline btn-sm">Save Tracking</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2 style="font-size:22px;margin-bottom:12px;">Items &amp; Total ({{ order.total_amount|inr }})</h2>
+    {% for item in order.items.all %}
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--kd-border);">
+        <span>{{ item.product_name }} ({{ item.variant_label }}) × {{ item.quantity }}</span>
+        <strong>{{ item.line_total|inr }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

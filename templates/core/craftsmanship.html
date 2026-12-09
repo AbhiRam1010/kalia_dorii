@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Our Craftsmanship — KALIA DORI Puri{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">MATERIAL &amp; PROCESS</span>
+    <h1 class="section-title" style="margin-bottom:14px;">Our Craftsmanship</h1>
+    <p class="section-subtitle" style="margin-bottom:44px;">
+      From slow-seasoned neem timber and lost-wax brass casting to heavyweight organic cotton, discover how KALIA DORI crafts heirlooms that endure.
+    </p>
+
+    <div class="grid-3">
+      {% for story in stories %}
+      <article class="panel" style="padding:0;overflow:hidden;">
+        {% if story.image %}
+          <img src="{{ story.image.url }}" alt="{{ story.title }}" style="width:100%;aspect-ratio:16/10;object-fit:cover;">
+        {% endif %}
+        <div style="padding:26px;">
+          <div class="product-cat">{{ story.category_label }}</div>
+          <h2 style="font-size:26px;margin:8px 0;">{% bi story.title story.title_or %}</h2>
+          {% if story.subtitle %}<p style="font-weight:600;font-size:14px;margin-bottom:10px;">{{ story.subtitle }}</p>{% endif %}
+          <p style="color:var(--kd-muted);margin:0;">{% bi story.body story.body_or %}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}New{% endif %} Address — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container" style="max-width:640px;">
+    <div class="panel">
+      <span class="eyebrow">SAVED ADDRESSES</span>
+      <h1 style="font-size:32px;margin-bottom:20px;">{% if editing %}Edit Address{% else %}Add New Address{% endif %}</h1>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          {% if field.field.widget.input_type == 'checkbox' %}
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;">
+              {{ field }} {{ field.label }}
+            </label>
+          {% else %}
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.errors %}
+            <div style="color:var(--kd-danger);font-size:12px;margin-top:4px;">{{ field.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <div style="display:flex;gap:12px;">
+          <button type="submit" class="btn btn-primary">Save Address</button>
+          <a href="{% url 'accounts:profile' %}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+<script>
+document.querySelectorAll('input:not([type=checkbox]), select').forEach(el => el.classList.add('form-control'));
+</script>
+{% endblock %}

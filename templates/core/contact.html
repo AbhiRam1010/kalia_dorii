@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Contact KALIA DORI — Puri Atelier{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container grid-2">
+    <div>
+      <span class="eyebrow">PURI CONCIERGE</span>
+      <h1 class="section-title" style="margin-bottom:14px;">Write to Our Atelier</h1>
+      <p style="color:var(--kd-muted);margin-bottom:28px;">
+        For bespoke Daru gifting inquiries, corporate cultural hampers, sizing assistance, or order support, reach out to our Puri studio team.
+      </p>
+
+      <div class="panel bg-beige" style="margin-bottom:20px;">
+        <div class="form-label">Atelier Address</div>
+        <p style="margin:0 0 14px;">{{ site_config.atelier_address }}</p>
+        <div class="form-label">Direct Concierge</div>
+        <p style="margin:0 0 6px;">Email: <strong>{{ site_config.support_email }}</strong></p>
+        <p style="margin:0;">Phone / WhatsApp: <strong>{{ site_config.support_phone }}</strong></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:28px;margin-bottom:20px;">Send an Inquiry</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="id_name">Full Name</label>
+          <input type="text" id="id_name" name="name" required class="form-control">
+        </div>
+        <div class="grid-2" style="gap:16px;">
+          <div class="form-group">
+            <label class="form-label" for="id_email">Email</label>
+            <input type="email" id="id_email" name="email" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_phone">Phone (Optional)</label>
+            <input type="text" id="id_phone" name="phone" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_subject">Subject</label>
+          <input type="text" id="id_subject" name="subject" required class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_message">Message</label>
+          <textarea id="id_message" name="message" rows="5" required class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Submit Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

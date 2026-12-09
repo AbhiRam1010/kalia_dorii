@@ -1,0 +1,32 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load kalia_tags %}
+{% block title %}Orders — Admin Studio{% endblock %}
+{% block content %}
+<h1 style="font-size:32px;margin-bottom:18px;">Order Management</h1>
+<form method="get" style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Order #, customer, email..." class="form-control" style="max-width:260px;">
+  <select name="status" class="form-control" style="max-width:220px;">
+    <option value="">All Statuses</option>
+    {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+</form>
+<div class="kd-table-wrap">
+  <table class="kd-table">
+    <thead><tr><th>Order #</th><th>Customer</th><th>Status</th><th>Payment</th><th>Total</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for ord in orders %}
+      <tr>
+        <td><strong>{{ ord.order_number }}</strong></td>
+        <td>{{ ord.shipping_full_name }}<div style="font-size:12px;color:var(--kd-muted);">{{ ord.shipping_email }}</div></td>
+        <td><span class="badge">{{ ord.get_status_display }}</span></td>
+        <td>{{ ord.payment_method }} · {{ ord.get_payment_status_display }}</td>
+        <td><strong>{{ ord.total_amount|inr }}</strong></td>
+        <td>{{ ord.created_at|date:"d M Y" }}</td>
+        <td><a href="{% url 'dashboard:order_detail' ord.order_number %}" class="btn btn-outline btn-sm">Manage</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

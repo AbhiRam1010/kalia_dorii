@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+
+{% block title %}{{ product.seo_title|default:product.name }} — KALIA DORI{% endblock %}
+{% block meta_description %}{{ product.seo_description|default:product.short_description|default:product.description|truncatechars:155 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+
+{% block extra_meta %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name|escapejs }}",
+  "sku": "{{ product.sku|escapejs }}",
+  "description": "{{ product.short_description|default:product.description|truncatechars:180|escapejs }}",
+  "brand": {"@type": "Brand", "name": "KALIA DORI"},
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "INR",
+    "price": "{{ product.effective_price }}",
+    "availability": "{% if product.in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <nav style="font-size:12px;color:var(--kd-muted);margin-bottom:24px;">
+      <a href="{% url 'core:home' %}">Home</a> /
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> /
+      <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="pdp-grid">
+      <!-- Image Gallery with Zoom -->
+      <div>
+        <div id="pdp-main-img-wrap" class="pdp-main-img-wrap" title="Click to zoom">
+          {% if images %}
+            <img id="pdp-main-img" src="{{ images.0.image.url }}" alt="{{ images.0.alt_text|default:product.name }}">
+          {% else %}
+            <div style="aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:28px;padding:32px;">
+              {{ product.name }}
+            </div>
+          {% endif %}
+        </div>
+        {% if images|length > 1 %}
+        <div class="pdp-thumbs">
+          {% for img in images %}
+          <button type="button" class="pdp-thumb {% if forloop.first %}active{% endif %}" data-full-url="{{ img.image.url }}">
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div style="font-size:12px;color:var(--kd-muted);margin-top:8px;">Click image to toggle detail zoom</div>
+      </div>
+
+      <!-- Product Metadata & Actions -->
+      <div>
+        <div class="product-cat">{{ product.category.name }} · SKU <span id="pdp-sku">{% if default_variant %}{{ default_variant.sku }}{% else %}{{ product.sku }}{% endif %}</span></div>
+        <h1 style="font-size:clamp(2rem,3.2vw,2.8rem);margin:8px 0 12px;">{% bi product.name product.name_or %}</h1>
+
+        <div class="product-price-row" style="margin-bottom:18px;">
+          <span id="pdp-price" class="price-current" style="font-size:24px;">
+            {% if default_variant %}{{ default_variant.effective_price|inr }}{% else %}{{ product.effective_price|inr }}{% endif %}
+          </span>
+          {% if product.discount_price %}
+            <span id="pdp-compare" class="price-compare" style="font-size:16px;">{{ product.base_price|inr }}</span>
+            <span class="price-save">Save {{ product.discount_percentage }}%</span>
+          {% endif %}
+        </div>
+
+        <div id="pdp-stock-badge" style="margin-bottom:20px;">
+          {% if default_variant and default_variant.available_stock > 0 %}
+            <span class="badge" style="background:var(--kd-success);">
+              In Stock ({{ default_variant.available_stock }} available)
+            </span>
+          {% else %}
+            <span class="badge badge-danger">{% t 'out_of_stock' %}</span>
+          {% endif %}
+        </div>
+
+        <p style="color:var(--kd-muted);margin-bottom:24px;">
+          {% bi product.description product.description_or %}
+        </p>
+
+        <!-- Variant Selector -->
+        {% if variants %}
+        <div style="margin-bottom:24px;">
+          <div class="form-label">Select Variant (Size · Colour)</div>
+          <div class="variant-pills" id="variant-selector">
+            {% for v in variants %}
+            <button
+              type="button"
+              class="variant-pill {% if default_variant and v.id == default_variant.id %}active{% endif %} {% if v.available_stock <= 0 %}disabled{% endif %}"
+              data-variant-btn
+              data-variant-id="{{ v.id }}"
+            >
+              <span class="swatch-dot" style="background:{{ v.colour_hex }};"></span>
+              <span>{{ v.size }} · {{ v.colour }}</span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quantity & Cart Actions -->
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+          <div>
+            <label class="form-label" for="pdp-qty" style="margin-bottom:4px;">Qty</label>
+            <input type="number" id="pdp-qty" value="1" min="1" max="20" class="form-control" style="width:84px;">
+          </div>
+          <div style="flex:1;min-width:170px;padding-top:18px;">
+            <button
+              type="button"
+              id="pdp-add-btn"
+              class="btn btn-primary btn-block"
+              data-add-to-cart
+              data-variant-id="{% if default_variant %}{{ default_variant.id }}{% endif %}"
+              {% if not default_variant or default_variant.available_stock <= 0 %}disabled{% endif %}
+            >
+              {% t 'add_to_bag' %}
+            </button>
+          </div>
+          <div style="flex:1;min-width:150px;padding-top:18px;">
+            <button
+              type="button"
+              id="pdp-buy-btn"
+              class="btn btn-gold btn-block"
+              data-add-to-cart
+              data-buy-now="true"
+              data-variant-id="{% if default_variant %}{{ default_variant.id }}{% endif %}"
+              {% if not default_variant or default_variant.available_stock <= 0 %}disabled{% endif %}
+            >
+              {% t 'buy_now' %}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          data-wishlist-toggle
+          data-product-id="{{ product.id }}"
+          style="margin-bottom:28px;"
+        >
+          {% if in_wishlist %}♥ Saved in Wishlist{% else %}♡ Add to Wishlist{% endif %}
+        </button>
+
+        <!-- Product Specifications -->
+        <div class="panel bg-beige" style="padding:20px;margin-bottom:18px;">
+          <h3 style="font-size:20px;margin-bottom:12px;">Craft &amp; Specifications</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
+            {% if product.material %}<div><strong>Material:</strong> {{ product.material }}</div>{% endif %}
+            {% if product.dimensions %}<div><strong>Dimensions:</strong> {{ product.dimensions }}</div>{% endif %}
+            <div><strong>Weight:</strong> {{ product.weight_grams }} g</div>
+            {% if product.fit_type %}<div><strong>Fit / Drape:</strong> {{ product.fit_type }}</div>{% endif %}
+            {% if product.artisan %}<div><strong>Artisan:</strong> {{ product.artisan.name }} ({{ product.artisan.village_or_town }})</div>{% endif %}
+          </div>
+        </div>
+
+        {% if neem_detail %}
+        <div class="panel" style="padding:20px;margin-bottom:18px;border-color:var(--kd-gold);">
+          <div class="product-cat" style="margin-bottom:6px;">DARU PROVENANCE &amp; CARE</div>
+          <h3 style="font-size:22px;margin-bottom:10px;">Neem Wood Authenticity Record</h3>
+          <p style="font-size:13px;margin:0 0 8px;"><strong>Wood Type:</strong> {{ neem_detail.wood_type }}</p>
+          <p style="font-size:13px;margin:0 0 8px;"><strong>Idol Height:</strong> {{ neem_detail.idol_height_inches }} inches · <strong>Set:</strong> {{ neem_detail.set_configuration }}</p>
+          <p style="font-size:13px;margin:0 0 8px;"><strong>Handmade:</strong> {% if neem_detail.is_handmade %}100% Hand-Carved in Puri{% else %}Handcrafted{% endif %}</p>
+          <p style="font-size:13px;margin:0 0 8px;"><strong>Artisan Lineage:</strong> {{ neem_detail.artisan_info }}</p>
+          <p style="font-size:13px;margin:0 0 8px;"><strong>Wood Provenance:</strong> {{ neem_detail.wood_provenance }}</p>
+          <p style="font-size:13px;margin:0 0 8px;"><strong>Care Instructions:</strong> {{ neem_detail.care_instructions }}</p>
+          {% if neem_detail.customization_available %}
+            <p style="font-size:12px;color:var(--kd-gold);margin:0;">✦ {{ neem_detail.customization_note }}</p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Shipping & Return Accordion Summary -->
+        <div class="panel" style="padding:18px;">
+          <p style="font-size:13px;margin:0 0 10px;"><strong>Shipping:</strong> {{ product.shipping_info }}</p>
+          <p style="font-size:13px;margin:0;"><strong>Returns:</strong> {{ product.return_policy_note }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div style="margin-top:64px;padding-top:44px;border-top:1px solid var(--kd-border);">
+      <div class="grid-2">
+        <div>
+          <span class="eyebrow">PATRON REVIEWS</span>
+          <h2 style="font-size:32px;margin-bottom:20px;">Reviews ({{ reviews|length }})</h2>
+          {% for r in reviews %}
+          <div class="panel" style="margin-bottom:14px;padding:18px;">
+            <div class="quote-stars">{% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+            <h4 style="font-size:19px;margin-bottom:6px;">{{ r.title }}</h4>
+            <p style="font-size:14px;color:var(--kd-muted);margin-bottom:8px;">{{ r.comment }}</p>
+            <div style="font-size:12px;color:var(--kd-muted);">
+              {{ r.author_name }} {% if r.is_verified_purchase %}· <span style="color:var(--kd-success);font-weight:600;">Verified Buyer</span>{% endif %}
+            </div>
+          </div>
+          {% empty %}
+          <p style="color:var(--kd-muted);">Be the first patron to share your experience with this creation.</p>
+          {% endfor %}
+        </div>
+
+        <div class="panel bg-beige">
+          <h3 style="font-size:24px;margin-bottom:14px;">Write a Review</h3>
+          {% if user.is_authenticated %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="submit_review">
+            <div class="form-group">
+              <label class="form-label" for="rev-rating">Rating</label>
+              <select id="rev-rating" name="rating" class="form-control">
+                <option value="5">5 Stars — Exceptional</option>
+                <option value="4">4 Stars — Very Fine</option>
+                <option value="3">3 Stars — Good</option>
+                <option value="2">2 Stars — Fair</option>
+                <option value="1">1 Star — Needs Care</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-title">Headline</label>
+              <input type="text" id="rev-title" name="title" required class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-comment">Your Experience</label>
+              <textarea id="rev-comment" name="comment" rows="4" required class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Publish Review</button>
+          </form>
+          {% else %}
+          <p style="color:var(--kd-muted);margin-bottom:16px;">Please sign in to leave a verified review.</p>
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline btn-sm">Sign In</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+    <div style="margin-top:64px;">
+      <span class="eyebrow">CURATED PAIRINGS</span>
+      <h2 class="section-title" style="margin-bottom:28px;">You May Also Cherish</h2>
+      <div class="grid-4">
+        {% for product in related_products %}
+          {% include "partials/_product_card.html" %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const variants = {{ variants_json|safe }};
+  const variantMap = {};
+  variants.forEach(v => { variantMap[String(v.id)] = v; });
+
+  const formatINR = (num) => '₹' + Math.round(num).toLocaleString('en-IN');
+  const addBtn = document.getElementById('pdp-add-btn');
+  const buyBtn = document.getElementById('pdp-buy-btn');
+  const priceEl = document.getElementById('pdp-price');
+  const skuEl = document.getElementById('pdp-sku');
+  const stockBadge = document.getElementById('pdp-stock-badge');
+
+  document.querySelectorAll('[data-variant-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = variantMap[btn.dataset.variantId];
+      if (!v) return;
+      document.querySelectorAll('[data-variant-btn]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (priceEl) priceEl.textContent = formatINR(v.effective_price);
+      if (skuEl) skuEl.textContent = v.sku;
+      if (addBtn) {
+        addBtn.dataset.variantId = v.id;
+        addBtn.disabled = v.available_stock <= 0;
+      }
+      if (buyBtn) {
+        buyBtn.dataset.variantId = v.id;
+        buyBtn.disabled = v.available_stock <= 0;
+      }
+      if (stockBadge) {
+        stockBadge.innerHTML = v.available_stock > 0
+          ? `<span class="badge" style="background:var(--kd-success);">In Stock (${v.available_stock} available)</span>`
+          : `<span class="badge badge-danger">Sold Out</span>`;
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

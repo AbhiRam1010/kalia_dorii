@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Order Confirmed — {{ order.order_number }} — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:740px;">
+    <div class="panel" style="text-align:center;padding:44px;">
+      <span class="eyebrow">ORDER CONFIRMED</span>
+      <h1 style="font-size:38px;margin-bottom:10px;">Dhanyabad, {{ order.shipping_full_name }}</h1>
+      <p style="color:var(--kd-muted);margin-bottom:24px;">
+        Your order <strong>{{ order.order_number }}</strong> is confirmed and our Puri atelier has begun preparing your pieces.
+      </p>
+
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:28px;">
+        <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-primary btn-sm">Track Order</a>
+        <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn-outline btn-sm">Download PDF Invoice</a>
+        <a href="{% url 'catalog:shop' %}" class="btn btn-outline btn-sm">Continue Exploring</a>
+      </div>
+
+      <div style="text-align:left;border-top:1px solid var(--kd-border);padding-top:20px;font-size:14px;">
+        <div><strong>Status:</strong> {{ order.get_status_display }}</div>
+        <div><strong>Payment:</strong> {{ order.get_payment_method_display }} ({{ order.get_payment_status_display }})</div>
+        <div><strong>Total:</strong> {{ order.total_amount|inr }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

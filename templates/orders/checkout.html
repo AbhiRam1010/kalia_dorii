@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Checkout — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <span class="eyebrow">SECURE CHECKOUT</span>
+    <h1 class="section-title" style="margin-bottom:24px;">Complete Your Order</h1>
+
+    {% if not user.is_authenticated %}
+    <div class="alert" style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <span>Checking out as a <strong>Guest</strong>. Have an account?</span>
+      <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="btn btn-outline btn-sm">Sign In for Saved Addresses</a>
+    </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:36px;align-items:start;">
+        <div class="panel">
+          <h2 style="font-size:26px;margin-bottom:18px;">Shipping Details</h2>
+          <div class="grid-2" style="gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="shipping_full_name" value="{{ form.shipping_full_name.value|default:'' }}" required class="form-control">
+              {% if form.shipping_full_name.errors %}<small style="color:var(--kd-danger);">{{ form.shipping_full_name.errors|join:", " }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="shipping_email" value="{{ form.shipping_email.value|default:'' }}" required class="form-control">
+              {% if form.shipping_email.errors %}<small style="color:var(--kd-danger);">{{ form.shipping_email.errors|join:", " }}</small>{% endif %}
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Mobile Number (10-digit India) *</label>
+              <input type="text" name="shipping_phone" value="{{ form.shipping_phone.value|default:'' }}" required placeholder="9876543210" class="form-control">
+              {% if form.shipping_phone.errors %}<small style="color:var(--kd-danger);">{{ form.shipping_phone.errors|join:", " }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pincode (6-digit) *</label>
+              <input type="text" name="shipping_pincode" value="{{ form.shipping_pincode.value|default:'' }}" required placeholder="752001" class="form-control">
+              {% if form.shipping_pincode.errors %}<small style="color:var(--kd-danger);">{{ form.shipping_pincode.errors|join:", " }}</small>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Address Line 1 *</label>
+            <input type="text" name="shipping_address_line_1" value="{{ form.shipping_address_line_1.value|default:'' }}" required class="form-control">
+          </div>
+          <div class="grid-2" style="gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Address Line 2</label>
+              <input type="text" name="shipping_address_line_2" value="{{ form.shipping_address_line_2.value|default:'' }}" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Landmark</label>
+              <input type="text" name="shipping_landmark" value="{{ form.shipping_landmark.value|default:'' }}" class="form-control">
+            </div>
+          </div>
+          <div class="grid-2" style="gap:16px;">
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input type="text" name="shipping_city" value="{{ form.shipping_city.value|default:'' }}" required class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              <input type="text" name="shipping_state" value="{{ form.shipping_state.value|default:'' }}" required placeholder="Odisha" class="form-control">
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;margin:10px 0 18px;font-size:14px;">
+            <input type="checkbox" name="billing_same_as_shipping" checked>
+            Billing address is the same as shipping address
+          </label>
+
+          <div class="form-group">
+            <label class="form-label">Order / Gifting Notes (Optional)</label>
+            <textarea name="customer_notes" rows="2" class="form-control" placeholder="Custom engraving or gift message...">{{ form.customer_notes.value|default:'' }}</textarea>
+          </div>
+
+          <h2 style="font-size:24px;margin:24px 0 12px;">Payment Method</h2>
+          <div style="display:grid;gap:10px;">
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--kd-border-strong);background:var(--kd-ivory);cursor:pointer;">
+              <input type="radio" name="payment_method" value="RAZORPAY" checked>
+              <div>
+                <strong>Razorpay Secure Checkout</strong>
+                <div style="font-size:12px;color:var(--kd-muted);">UPI, Credit/Debit Cards, NetBanking &amp; Wallets</div>
+              </div>
+            </label>
+            {% if config.cod_enabled %}
+            <label style="display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--kd-border-strong);background:var(--kd-ivory);cursor:pointer;">
+              <input type="radio" name="payment_method" value="COD">
+              <div>
+                <strong>Cash on Delivery (COD)</strong>
+                <div style="font-size:12px;color:var(--kd-muted);">+{{ config.cod_fee|inr }} handling fee · Available up to {{ config.cod_max_order_amount|inr }}</div>
+              </div>
+            </label>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="panel bg-beige">
+          <h2 style="font-size:26px;margin-bottom:18px;">Order Summary</h2>
+          {% for item in totals.items %}
+          <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--kd-border);font-size:14px;">
+            <div>
+              <strong>{{ item.variant.product.name }}</strong>
+              <div style="font-size:12px;color:var(--kd-muted);">{{ item.variant.label }} × {{ item.quantity }}</div>
+            </div>
+            <strong>{{ item.line_total|inr }}</strong>
+          </div>
+          {% endfor %}
+
+          <div style="display:grid;gap:8px;margin-top:16px;font-size:14px;">
+            <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><strong>{{ totals.subtotal|inr }}</strong></div>
+            {% if totals.discount_amount > 0 %}
+            <div style="display:flex;justify-content:space-between;color:var(--kd-success);"><span>Coupon ({{ totals.coupon.code }})</span><strong>-{{ totals.discount_amount|inr }}</strong></div>
+            {% endif %}
+            <div style="display:flex;justify-content:space-between;"><span>Shipping</span><strong>{% if totals.shipping_charge == 0 %}Complimentary{% else %}{{ totals.shipping_charge|inr }}{% endif %}</strong></div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--kd-border-strong);padding-top:12px;font-size:18px;">
+              <strong>Total Payable</strong>
+              <strong>{{ totals.total_amount|inr }}</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:22px;">
+            Place Order &amp; Proceed
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

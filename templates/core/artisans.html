@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Our Artisans — KALIA DORI Puri{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">ARTISAN GUILDS OF ODISHA</span>
+    <h1 class="section-title" style="margin-bottom:14px;">Our Artisans</h1>
+    <p class="section-subtitle" style="margin-bottom:44px;">
+      Meet the master woodcarvers, brass founders, and handloom weavers across Puri and Raghurajpur whose lineages anchor every KALIA DORI creation.
+    </p>
+
+    <div class="grid-3">
+      {% for artisan in artisans %}
+      <div class="panel" style="padding:0;overflow:hidden;">
+        {% if artisan.portrait %}
+          <img src="{{ artisan.portrait.url }}" alt="{{ artisan.name }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;">
+        {% endif %}
+        <div style="padding:26px;">
+          <div class="product-cat">{{ artisan.village_or_town }} · {{ artisan.years_of_experience }} Years Practice</div>
+          <h2 style="font-size:28px;margin:8px 0 6px;">{{ artisan.name }}</h2>
+          <div style="font-weight:600;color:var(--kd-muted);margin-bottom:12px;">{{ artisan.craft_specialty }}</div>
+          <p style="color:var(--kd-muted);margin:0;">{% bi artisan.bio artisan.bio_or %}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

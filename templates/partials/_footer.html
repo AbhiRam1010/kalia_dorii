@@ -1,0 +1,56 @@
+{% load kalia_tags %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-name" style="color:var(--kd-ivory);font-size:26px;">KALIA DORI</div>
+        <div class="brand-origin" style="margin-bottom:16px;">{% bi site_config.tagline_en site_config.tagline_or %}</div>
+        <p style="font-size:14px;line-height:1.7;color:#B8B0A2;max-width:340px;">
+          An independent Puri cultural lifestyle house celebrating Odia woodcraft, sacred brass rituals, handloom vastra, and contemporary Jagannath-inspired apparel.
+        </p>
+        <p style="font-size:12px;color:#8D8578;margin-top:14px;">
+          Note: KALIA DORI is an independent heritage craft studio and is not officially affiliated with or endorsed by any temple administration.
+        </p>
+      </div>
+
+      <div>
+        <div class="footer-heading">Collections</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'catalog:shop' %}?category=daru">DARU — Neem Wood Idols</a></li>
+          <li><a href="{% url 'catalog:shop' %}?category=aradhana">ARADHANA — Puja Essentials</a></li>
+          <li><a href="{% url 'catalog:shop' %}?category=handcrafts">Historical Puri Crafts</a></li>
+          <li><a href="{% url 'catalog:shop' %}?category=vastra">VASTRA — Puri Clothing</a></li>
+          <li><a href="{% url 'catalog:shop' %}?category=the-culture-edit">THE CULTURE EDIT — Gen-Z</a></li>
+          <li><a href="{% url 'catalog:shop' %}">All Creations</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-heading">House & Policies</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:about' %}">About KALIA DORI</a></li>
+          <li><a href="{% url 'core:artisans' %}">Our Artisans</a></li>
+          <li><a href="{% url 'core:craftsmanship' %}">Our Craftsmanship</a></li>
+          <li><a href="{% url 'core:shipping_policy' %}">Shipping Policy</a></li>
+          <li><a href="{% url 'core:return_policy' %}">Return & Refund Policy</a></li>
+          <li><a href="{% url 'core:privacy_policy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'core:terms' %}">Terms & Conditions</a></li>
+          <li><a href="{% url 'core:faq' %}">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-heading">Puri Atelier</div>
+        <p style="font-size:14px;margin:0 0 10px;color:#D6CEC0;">{{ site_config.atelier_address }}</p>
+        <p style="font-size:14px;margin:0 0 6px;">Email: <a href="mailto:{{ site_config.support_email }}" style="color:var(--kd-gold-bright);">{{ site_config.support_email }}</a></p>
+        <p style="font-size:14px;margin:0 0 14px;">Phone: {{ site_config.support_phone }}</p>
+        <a href="{% url 'core:contact' %}" class="btn btn-outline-light btn-sm">Write to Atelier</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} KALIA DORI · Puri, Odisha, India. All rights reserved.</span>
+      <span>Payments secured by Razorpay · UPI · Cards · NetBanking · COD</span>
+    </div>
+  </div>
+</footer>

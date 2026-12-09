@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Complete Payment — {{ order.order_number }} — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:580px;">
+    <div class="panel" style="text-align:center;">
+      <span class="eyebrow">RAZORPAY SECURE GATEWAY</span>
+      <h1 style="font-size:34px;margin-bottom:10px;">Complete Your Payment</h1>
+      <p style="color:var(--kd-muted);margin-bottom:22px;">
+        Order <strong>{{ order.order_number }}</strong> · Amount Payable: <strong>{{ order.total_amount|inr }}</strong>
+      </p>
+
+      {% if is_demo_mode %}
+      <div class="alert alert-warning" style="text-align:left;margin-bottom:22px;">
+        <strong>Local Test Mode Active:</strong> Live Razorpay keys are not configured in <code>.env</code>. You can simulate a verified Razorpay payment or a failed payment below to test backend signature verification and stock commit/release.
+      </div>
+      {% endif %}
+
+      <button id="rzp-pay-btn" type="button" class="btn btn-gold btn-block" style="margin-bottom:12px;">
+        Pay {{ order.total_amount|inr }} with Razorpay (UPI / Card / NetBanking)
+      </button>
+
+      <button id="rzp-cancel-btn" type="button" class="btn btn-outline btn-sm btn-block">
+        Cancel &amp; Release Reserved Stock
+      </button>
+    </div>
+  </div>
+</section>
+
+{% if not is_demo_mode %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+<script>
+(function() {
+  const verifyUrl = "{% url 'payments:razorpay_verify' %}";
+  const failedUrl = "{% url 'payments:razorpay_failed' %}";
+  const rzpOrderId = "{{ tx.razorpay_order_id }}";
+  const orderNumber = "{{ order.order_number }}";
+  const isDemo = {{ is_demo_mode|yesno:"true,false" }};
+
+  async function postJSON(url, data) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+      },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  }
+
+  document.getElementById('rzp-pay-btn').addEventListener('click', async () => {
+    if (isDemo) {
+      showToast('Razorpay test mode: use live test keys in .env for interactive Checkout modal.');
+      return;
+    }
+    const options = {
+      key: "{{ razorpay_key_id }}",
+      amount: "{{ amount_paise }}",
+      currency: "INR",
+      name: "KALIA DORI",
+      description: "Order " + orderNumber,
+      order_id: rzpOrderId,
+      prefill: {
+        name: "{{ order.shipping_full_name|escapejs }}",
+        email: "{{ order.shipping_email|escapejs }}",
+        contact: "{{ order.shipping_phone|escapejs }}"
+      },
+      theme: { color: "#B8860B" },
+      handler: async function (response) {
+        const result = await postJSON(verifyUrl, {
+          order_number: orderNumber,
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_signature: response.razorpay_signature
+        });
+        if (result.success) {
+          window.location.href = result.redirect_url;
+        } else {
+          showToast(result.message || 'Verification failed.');
+        }
+      }
+    };
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', async function (resp) {
+      await postJSON(failedUrl, {
+        razorpay_order_id: rzpOrderId,
+        reason: resp.error ? resp.error.description : 'Payment failed'
+      });
+      showToast('Payment failed. Reserved stock has been released.');
+    });
+    rzp.open();
+  });
+
+  document.getElementById('rzp-cancel-btn').addEventListener('click', async () => {
+    await postJSON(failedUrl, {
+      razorpay_order_id: rzpOrderId,
+      reason: 'Cancelled by customer on payment page'
+    });
+    window.location.href = "{% url 'cart:cart_detail' %}";
+  });
+})();
+</script>
+{% endblock %}

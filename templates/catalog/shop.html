@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+
+{% block title %}{% if active_category %}{{ active_category.seo_title|default:active_category.name }} — KALIA DORI{% else %}Shop All Collections — KALIA DORI{% endif %}{% endblock %}
+{% block meta_description %}{% if active_category and active_category.seo_description %}{{ active_category.seo_description }}{% else %}Explore Daru neem wood idols, Aradhana brassware, traditional Puri Vastra, and The Culture Edit streetwear crafted by KALIA DORI.{% endif %}{% endblock %}
+
+{% block content %}
+<section class="section-sm bg-beige" style="border-bottom:1px solid var(--kd-border);">
+  <div class="container">
+    <span class="eyebrow">PURI ATELIER CATALOGUE</span>
+    <h1 class="section-title">
+      {% if active_category %}
+        {% bi active_category.name active_category.name_or %}
+      {% else %}
+        All Handcrafted Creations
+      {% endif %}
+    </h1>
+    {% if active_category and active_category.description %}
+      <p class="section-subtitle">{% bi active_category.description active_category.description_or %}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <!-- Filter & Search Bar -->
+    <form method="get" class="panel" style="margin-bottom:32px;padding:20px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-items:end;">
+        <div>
+          <label class="form-label" for="f-q">Search</label>
+          <input type="text" id="f-q" name="q" value="{{ filters.q }}" placeholder="Idols, Crafts, Cloths..." class="form-control">
+        </div>
+        <!-- <div>
+          <label class="form-label" for="f-cat">Collection</label>
+          <select id="f-cat" name="category" class="form-control">
+            <option value="">All Collections</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div> -->
+        <!-- <div>
+          <label class="form-label" for="f-size">Size</label>
+          <select id="f-size" name="size" class="form-control">
+            <option value="">Any Size</option>
+            {% for sz in available_sizes %}
+              <option value="{{ sz }}" {% if filters.size == sz %}selected{% endif %}>{{ sz }}</option>
+            {% endfor %}
+          </select>
+        </div> -->
+        <!-- <div>
+          <label class="form-label" for="f-colour">Colour</label>
+          <select id="f-colour" name="colour" class="form-control">
+            <option value="">Any Colour</option>
+            {% for col in available_colours %}
+              <option value="{{ col }}" {% if filters.colour == col %}selected{% endif %}>{{ col }}</option>
+            {% endfor %}
+          </select>
+        </div> -->
+        <div>
+          <label class="form-label" for="f-min">Min ₹</label>
+          <input type="number" id="f-min" name="min_price" value="{{ filters.min_price }}" placeholder="0" class="form-control">
+        </div>
+        <div>
+          <label class="form-label" for="f-max">Max ₹</label>
+          <input type="number" id="f-max" name="max_price" value="{{ filters.max_price }}" placeholder="25000" class="form-control">
+        </div>
+        <div>
+          <label class="form-label" for="f-sort">Sort By</label>
+          <select id="f-sort" name="sort" class="form-control">
+            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Popularity</option>
+            <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Apply</button>
+          <a href="{% url 'catalog:shop' %}" class="btn btn-outline btn-sm">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    {% if products %}
+      <div style="margin-bottom:18px;font-size:13px;color:var(--kd-muted);">
+        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} creations
+      </div>
+      <div class="grid-4">
+        {% for product in products %}
+          {% include "partials/_product_card.html" %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:44px;flex-wrap:wrap;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&category={{ filters.category }}&q={{ filters.q }}&size={{ filters.size }}&colour={{ filters.colour }}&min_price={{ filters.min_price }}&max_price={{ filters.max_price }}&sort={{ filters.sort }}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-sm" style="background:var(--kd-beige);border-color:var(--kd-border);">
+          Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&category={{ filters.category }}&q={{ filters.q }}&size={{ filters.size }}&colour={{ filters.colour }}&min_price={{ filters.min_price }}&max_price={{ filters.max_price }}&sort={{ filters.sort }}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="panel" style="text-align:center;padding:56px;">
+        <h2 style="font-size:28px;margin-bottom:10px;">No creations matched your filters</h2>
+        <p style="color:var(--kd-muted);margin-bottom:22px;">Try clearing a filter or exploring all four KALIA DORI collections.</p>
+        <a href="{% url 'catalog:shop' %}" class="btn btn-primary">View All Products</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

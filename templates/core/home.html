@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+
+{% block title %}KALIA DORI — Rooted in Faith. Crafted in Puri.{% endblock %}
+
+{% block content %}
+<!-- 1. LUXURY HERO SECTION -->
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow" style="color:var(--kd-gold-bright);">
+        {% if hero %}{{ hero.eyebrow }}{% else %}PURI, ODISHA · HERITAGE LIFESTYLE HOUSE{% endif %}
+      </span>
+      <h1 class="hero-title">
+        {% if hero %}
+          {% bi hero.title hero.title_or %}
+        {% else %}
+          Rooted in <em>Faith</em>.<br>Crafted in Puri.
+        {% endif %}
+      </h1>
+      <p class="hero-subtitle">
+        {% if hero and hero.subtitle %}
+          {% bi hero.subtitle hero.subtitle_or %}
+        {% else %}
+          An independent Odia cultural house uniting seasoned neem wood Daru idols, heritage brass Aradhana, woven Vastra, and contemporary Puri streetwear.
+        {% endif %}
+      </p>
+      <div class="hero-ctas">
+        <a href="{% if hero %}{{ hero.cta_url }}{% else %}{% url 'catalog:shop' %}{% endif %}" class="btn btn-gold">
+          {% if hero %}{{ hero.cta_text }}{% else %}{% t 'hero_explore' %}{% endif %}
+        </a>
+        <a href="{% url 'core:craftsmanship' %}" class="btn btn-outline-light">
+          {% t 'hero_craft' %}
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-frame">
+      {% if hero and hero.image %}
+        <img src="{{ hero.image.url }}" alt="{{ hero.title }}">
+      {% elif neem_idols.0 and neem_idols.0.primary_image %}
+        <img src="{{ neem_idols.0.primary_image.image.url }}" alt="{{ neem_idols.0.name }}">
+      {% else %}
+        <div style="aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#1E1915;color:var(--kd-gold-bright);font-family:var(--font-serif);font-size:32px;text-align:center;padding:32px;">
+          KALIA DORI<br><span style="font-size:15px;letter-spacing:0.2em;color:#D6CEC0;">PURI ATELIER</span>
+        </div>
+      {% endif %}
+      <div class="hero-caption">
+        <span>Handcrafted in Puri</span>
+        <span>Daru · Aradhana · Vastra · Culture Edit</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. BRAND INTRODUCTION -->
+<section class="section-sm bg-cream" style="border-bottom:1px solid var(--kd-border);">
+  <div class="container" style="max-width:860px;text-align:center;">
+    <span class="eyebrow">THE HOUSE OF KALIA DORI</span>
+    <h2 class="section-title" style="margin-bottom:16px;">Where Sacred Odia Craft Meets Contemporary Living</h2>
+    <p style="color:var(--kd-muted);font-size:16px;margin:0;">
+      Born along the heritage lanes of Puri, KALIA DORI partners directly with master woodcarvers, bell-metal smiths, handloom weavers, and young Odia visual artists. Every piece honours centuries of devotion and design without compromise.
+    </p>
+  </div>
+</section>
+
+<!-- 3. FOUR FEATURED COLLECTIONS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">CURATED DEPARTMENTS</span>
+        <h2 class="section-title">{% t 'featured_collections' %}</h2>
+      </div>
+      <a href="{% url 'catalog:shop' %}" class="btn btn-outline btn-sm">View Complete Catalogue</a>
+    </div>
+
+    <div class="grid-4">
+      {% for cat in categories %}
+      <a href="{{ cat.get_absolute_url }}" class="collection-card">
+        <div class="collection-media">
+          {% if cat.image %}
+            <img src="{{ cat.image.url }}" alt="{{ cat.name }}">
+          {% else %}
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:28px;color:var(--kd-charcoal);">
+              {{ cat.code }}
+            </div>
+          {% endif %}
+        </div>
+        <div class="collection-body">
+          <div class="collection-code">{{ cat.get_code_display|default:cat.code }}</div>
+          <h3 class="collection-name">{% bi cat.name cat.name_or %}</h3>
+          <p class="collection-desc">{{ cat.tagline|default:cat.description|truncatechars:85 }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. BESTSELLING PRODUCTS -->
+<section class="section bg-beige">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">COLLECTOR FAVOURITES</span>
+        <h2 class="section-title">{% t 'bestsellers' %}</h2>
+      </div>
+      <a href="{% url 'catalog:shop' %}?sort=popular" class="btn btn-outline btn-sm">Shop Bestsellers</a>
+    </div>
+    <div class="grid-4">
+      {% for product in bestsellers %}
+        {% include "partials/_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. FEATURED NEEM WOOD IDOLS (DARU SPOTLIGHT) -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">PURE AGED NEEM WOOD · HAND-CARVED IN PURI</span>
+        <h2 class="section-title">{% t 'neem_spotlight' %}</h2>
+        <p class="section-subtitle">
+          Carved from seasoned neem timber by third-generation Puri woodcarvers with documented wood provenance and artisanal care rituals.
+        </p>
+      </div>
+      <a href="{% url 'catalog:shop' %}?category=daru" class="btn btn-primary btn-sm">Explore Daru</a>
+    </div>
+    <div class="grid-4">
+      {% for product in neem_idols %}
+        {% include "partials/_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 6. TRADITIONAL CRAFT HIGHLIGHTS -->
+<section class="section bg-obsidian">
+  <div class="container grid-2" style="align-items:center;">
+    <div>
+      <span class="eyebrow" style="color:var(--kd-gold-bright);">TRADITIONAL CRAFT HIGHLIGHTS</span>
+      <h2 class="section-title" style="color:var(--kd-ivory);margin-bottom:18px;">
+        Chisel, Bell-Metal &amp; Loom — Three Pillars of Puri Craft
+      </h2>
+      <p style="color:#C8BFB0;margin-bottom:24px;">
+        From hand-turned <em>Daru</em> neem wood and resonant Kantilo brass <em>Ghanta</em> to breathable unbleached cotton <em>Dhoti</em> and <em>Uttariya</em> sets, every creation carries an artisan lineage card and transparent material provenance.
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;">
+        <div style="border:1px solid rgba(201,154,46,0.35);padding:16px;">
+          <div style="font-family:var(--font-serif);font-size:28px;color:var(--kd-gold-bright);">100%</div>
+          <div style="font-size:12px;color:#D6CEC0;">Hand-Carved Aged Neem Wood</div>
+        </div>
+        <div style="border:1px solid rgba(201,154,46,0.35);padding:16px;">
+          <div style="font-family:var(--font-serif);font-size:28px;color:var(--kd-gold-bright);">Pure</div>
+          <div style="font-size:12px;color:#D6CEC0;">Cast Brass &amp; Shankha</div>
+        </div>
+        <div style="border:1px solid rgba(201,154,46,0.35);padding:16px;">
+          <div style="font-family:var(--font-serif);font-size:28px;color:var(--kd-gold-bright);">Direct</div>
+          <div style="font-size:12px;color:#D6CEC0;">Odisha Artisan Guilds</div>
+        </div>
+      </div>
+      <a href="{% url 'core:craftsmanship' %}" class="btn btn-gold">Read Craft Monograph</a>
+    </div>
+    <div class="grid-2" style="gap:16px;">
+      {% for story in stories|slice:":2" %}
+      <div style="border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);padding:20px;">
+        {% if story.image %}
+          <img src="{{ story.image.url }}" alt="{{ story.title }}" style="aspect-ratio:4/3;object-fit:cover;margin-bottom:14px;">
+        {% endif %}
+        <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--kd-gold-bright);">{{ story.category_label }}</div>
+        <h3 style="font-size:22px;color:var(--kd-ivory);margin:6px 0 8px;">{% bi story.title story.title_or %}</h3>
+        <p style="font-size:13px;color:#B8B0A2;margin:0;">{{ story.subtitle|default:story.body|truncatechars:100 }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. NEW ARRIVALS -->
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">FRESH FROM THE STUDIO</span>
+        <h2 class="section-title">{% t 'new_arrivals' %}</h2>
+      </div>
+      <a href="{% url 'catalog:shop' %}?sort=newest" class="btn btn-outline btn-sm">See All New</a>
+    </div>
+    <div class="grid-4">
+      {% for product in new_arrivals %}
+        {% include "partials/_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 8. GEN-Z STREETWEAR SHOWCASE (THE CULTURE EDIT) -->
+<section class="section bg-beige">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">CONTEMPORARY ODIA STREETWEAR</span>
+        <h2 class="section-title">{% t 'culture_spotlight' %}</h2>
+        <p class="section-subtitle">
+          Heavyweight 280 GSM combed cotton oversized tees, embroidered fleece hoodies, and cultural typography jackets tailored for modern India.
+        </p>
+      </div>
+      <a href="{% url 'catalog:shop' %}?category=the-culture-edit" class="btn btn-primary btn-sm">Shop Culture Edit</a>
+    </div>
+    <div class="grid-4">
+      {% for product in culture_edit %}
+        {% include "partials/_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 9. ARTISAN STORYTELLING -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">THE HANDS BEHIND THE HERITAGE</span>
+        <h2 class="section-title">Artisans of Puri &amp; Raghurajpur</h2>
+      </div>
+      <a href="{% url 'core:artisans' %}" class="btn btn-outline btn-sm">Meet Every Artisan</a>
+    </div>
+    <div class="grid-3">
+      {% for artisan in artisans %}
+      <div class="panel" style="padding:0;overflow:hidden;">
+        {% if artisan.portrait %}
+          <img src="{{ artisan.portrait.url }}" alt="{{ artisan.name }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;">
+        {% endif %}
+        <div style="padding:24px;">
+          <div class="product-cat">{{ artisan.village_or_town }} · {{ artisan.years_of_experience }} Yrs</div>
+          <h3 style="font-size:24px;margin:6px 0;">{{ artisan.name }}</h3>
+          <div style="font-size:13px;font-weight:600;color:var(--kd-muted);margin-bottom:10px;">{{ artisan.craft_specialty }}</div>
+          <p style="font-size:14px;color:var(--kd-muted);margin:0;">{% bi artisan.bio artisan.bio_or|truncatechars:140 %}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 10. CUSTOMER TESTIMONIALS -->
+<section class="section bg-cream" style="border-top:1px solid var(--kd-border);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">PATRON REFLECTIONS</span>
+        <h2 class="section-title">Voices from Homes Across India</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for item in testimonials %}
+      <div class="quote-card">
+        <div>
+          <div class="quote-stars">★★★★★</div>
+          <p class="quote-text">“{% bi item.quote item.quote_or %}”</p>
+        </div>
+        <div class="quote-author">
+          <strong>{{ item.customer_name }}</strong> · {{ item.location }}
+          {% if item.product_purchased %}<div>{{ item.product_purchased }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 11. INSTAGRAM FEED SECTION -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">FROM OUR STUDIO FEED · {{ INSTAGRAM_HANDLE }}</span>
+        <h2 class="section-title">Life Around the Puri Atelier</h2>
+      </div>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Follow {{ INSTAGRAM_HANDLE }}</a>
+    </div>
+    <div class="grid-4">
+      {% for post in instagram_posts %}
+      <a href="{{ post.post_url }}" target="_blank" rel="noopener" class="collection-card">
+        <div class="collection-media" style="aspect-ratio:1/1;">
+          {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.caption }}">
+          {% endif %}
+        </div>
+        <div class="collection-body" style="padding:14px;">
+          <p style="font-size:13px;color:var(--kd-muted);margin:0;">{{ post.caption|truncatechars:78 }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 12. NEWSLETTER SUBSCRIPTION -->
+<section class="section bg-beige" style="border-top:1px solid var(--kd-border);">
+  <div class="container" style="max-width:720px;text-align:center;">
+    <span class="eyebrow">PRIVATE DISPATCH</span>
+    <h2 class="section-title" style="margin-bottom:10px;">{% t 'newsletter_title' %}</h2>
+    <p style="color:var(--kd-muted);margin-bottom:26px;">
+      Receive early invitations to numbered Daru carvings, seasonal Vastra weaves, and limited Culture Edit drops.
+    </p>
+    <form id="newsletter-form" method="post" action="{% url 'core:newsletter_subscribe' %}" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+      {% csrf_token %}
+      <input type="email" name="email" required placeholder="Enter your email address" class="form-control" style="max-width:360px;">
+      <button type="submit" class="btn btn-primary">{% t 'subscribe' %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

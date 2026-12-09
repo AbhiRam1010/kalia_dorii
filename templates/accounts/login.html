@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign In — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:480px;">
+    <div class="panel">
+      <span class="eyebrow">PATRON ACCESS</span>
+      <h1 style="font-size:34px;margin-bottom:8px;">Sign In</h1>
+      <p style="color:var(--kd-muted);font-size:14px;margin-bottom:24px;">Access your saved addresses, orders, and curated wishlist.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-group">
+          <label class="form-label" for="id_username">Email or Username</label>
+          <input type="text" id="id_username" name="username" required class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" id="id_password" name="password" required class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:13px;">
+        <a href="{% url 'accounts:password_reset' %}" style="color:var(--kd-gold);">Forgot password?</a>
+        <a href="{% url 'accounts:register' %}">Create an account →</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

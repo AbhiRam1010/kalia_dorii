@@ -1,0 +1,51 @@
+{% load static kalia_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin Studio — KALIA DORI{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/kalia_dori.css' %}">
+  <style>
+    .dash-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .dash-sidebar { background: var(--kd-obsidian); color: var(--kd-ivory); padding: 28px 20px; border-right: 1px solid rgba(184,134,11,0.3); }
+    .dash-nav a { display: block; padding: 10px 14px; border-radius: 3px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #D6CEC0; margin-bottom: 4px; }
+    .dash-nav a:hover, .dash-nav a.active { background: rgba(184,134,11,0.18); color: var(--kd-gold-bright); }
+    .dash-main { padding: 32px 36px; background: var(--kd-ivory); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; margin-bottom: 28px; }
+    .kpi-card { background: var(--kd-cream); border: 1px solid var(--kd-border); padding: 20px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--kd-muted); }
+    .kpi-value { font-family: var(--font-serif); font-size: 32px; font-weight: 600; margin-top: 6px; }
+    @media (max-width: 900px) { .dash-shell { grid-template-columns: 1fr; } .dash-main { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <div style="margin-bottom:28px;">
+        <div style="font-family:var(--font-serif);font-size:22px;letter-spacing:0.16em;">KALIA DORI</div>
+        <div style="font-size:10px;letter-spacing:0.22em;color:var(--kd-gold-bright);text-transform:uppercase;">Admin Studio</div>
+      </div>
+      <nav class="dash-nav">
+        <a href="{% url 'dashboard:overview' %}">Overview</a>
+        <a href="{% url 'dashboard:products' %}">Products</a>
+        <a href="{% url 'dashboard:orders' %}">Orders</a>
+        <a href="{% url 'dashboard:inventory' %}">Inventory</a>
+        <a href="{% url 'dashboard:customers' %}">Customers</a>
+        <a href="{% url 'dashboard:promotions' %}">Promotions</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:16px 0;">
+        <a href="{% url 'core:home' %}">← View Storefront</a>
+      </nav>
+    </aside>
+    <main class="dash-main">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

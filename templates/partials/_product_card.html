@@ -1,0 +1,59 @@
+{% load kalia_tags %}
+<article class="product-card">
+  <div class="product-badges">
+    {% if product.discount_percentage %}
+      <span class="badge badge-gold">-{{ product.discount_percentage }}%</span>
+    {% endif %}
+    {% if not product.in_stock %}
+      <span class="badge badge-danger">{% t 'out_of_stock' %}</span>
+    {% elif product.is_bestseller %}
+      <span class="badge">Bestseller</span>
+    {% elif product.is_new_arrival %}
+      <span class="badge badge-ivory">New</span>
+    {% endif %}
+  </div>
+
+  <button
+    type="button"
+    class="wishlist-float {% if product.id in wishlist_product_ids %}active{% endif %}"
+    data-wishlist-toggle
+    data-product-id="{{ product.id }}"
+    aria-label="Save {{ product.name }} to wishlist">♥</button>
+
+  <a href="{{ product.get_absolute_url }}" class="product-media">
+    {% if product.primary_image %}
+      <img src="{{ product.primary_image.image.url }}" alt="{{ product.primary_image.alt_text|default:product.name }}" loading="lazy">
+    {% else %}
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--kd-muted);font-family:var(--font-serif);font-size:20px;padding:24px;text-align:center;">
+        {{ product.name }}
+      </div>
+    {% endif %}
+  </a>
+
+  <div class="product-info">
+    <span class="product-cat">{{ product.category.name }}</span>
+    <h3 class="product-title">
+      <a href="{{ product.get_absolute_url }}">{% bi product.name product.name_or %}</a>
+    </h3>
+    {% if product.short_description %}
+      <p style="font-size:13px;color:var(--kd-muted);margin:0 0 8px;">{{ product.short_description|truncatechars:72 }}</p>
+    {% endif %}
+    <div class="product-price-row">
+      <span class="price-current">{{ product.effective_price|inr }}</span>
+      {% if product.discount_price %}
+        <span class="price-compare">{{ product.base_price|inr }}</span>
+      {% endif %}
+    </div>
+    {% with default_variant=product.variants.all|first %}
+      <div class="product-card-actions">
+        {% if default_variant and product.in_stock %}
+          <button type="button" class="btn btn-primary btn-sm btn-block" data-add-to-cart data-variant-id="{{ default_variant.id }}">
+            {% t 'add_to_bag' %}
+          </button>
+        {% else %}
+          <a href="{{ product.get_absolute_url }}" class="btn btn-outline btn-sm btn-block">View Details</a>
+        {% endif %}
+      </div>
+    {% endwith %}
+  </div>
+</article>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}Frequently Asked Questions — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:880px;">
+    <span class="eyebrow">PATRON GUIDE</span>
+    <h1 class="section-title" style="margin-bottom:14px;">Frequently Asked Questions</h1>
+    <p style="color:var(--kd-muted);margin-bottom:36px;">
+      Answers regarding our Daru neem wood provenance, brass care, apparel sizing, Razorpay checkout, and shipping across India.
+    </p>
+
+    {% for item in faqs %}
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="product-cat" style="margin-bottom:4px;">{{ item.get_category_display }}</div>
+      <h2 style="font-size:22px;margin-bottom:8px;">{% bi item.question item.question_or %}</h2>
+      <p style="color:var(--kd-muted);margin:0;">{% bi item.answer item.answer_or %}</p>
+    </div>
+    {% empty %}
+    <div class="panel">No FAQs published yet.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

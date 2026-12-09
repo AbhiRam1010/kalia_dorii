@@ -1,0 +1,31 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load kalia_tags %}
+{% block title %}Promotions — Admin Studio{% endblock %}
+{% block content %}
+<h1 style="font-size:32px;margin-bottom:20px;">Coupons, Banners &amp; Subscribers</h1>
+<div class="grid-2" style="align-items:start;">
+  <div class="panel">
+    <h2 style="font-size:22px;margin-bottom:14px;">Create Coupon</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group"><label class="form-label">Code</label><input type="text" name="code" required placeholder="PURI15" class="form-control"></div>
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group"><label class="form-label">Type</label><select name="discount_type" class="form-control"><option value="PERCENT">Percent (%)</option><option value="FLAT">Flat (₹)</option></select></div>
+        <div class="form-group"><label class="form-label">Value</label><input type="number" step="0.01" name="discount_value" value="10" class="form-control"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Min Order Amount (₹)</label><input type="number" step="0.01" name="min_order_amount" value="999" class="form-control"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Create Coupon</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2 style="font-size:22px;margin-bottom:14px;">Active Coupons</h2>
+    {% for cp in coupons %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--kd-border);font-size:14px;">
+        <strong>{{ cp.code }}</strong> — {{ cp.discount_value }} ({{ cp.get_discount_type_display }}) · Used {{ cp.used_count }}x
+      </div>
+    {% endfor %}
+    <h2 style="font-size:22px;margin:20px 0 10px;">Newsletter Subscribers ({{ subscribers|length }})</h2>
+    {% for s in subscribers|slice:":10" %}<div style="font-size:13px;color:var(--kd-muted);">{{ s.email }}</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

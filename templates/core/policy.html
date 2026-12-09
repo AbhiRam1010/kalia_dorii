@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.title }} — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <span class="eyebrow">{{ policy.eyebrow }}</span>
+    <h1 class="section-title" style="margin-bottom:16px;">{{ policy.title }}</h1>
+    <p style="font-size:16px;color:var(--kd-muted);margin-bottom:36px;">{{ policy.intro }}</p>
+
+    {% for heading, body in policy.sections %}
+    <div class="panel" style="margin-bottom:18px;">
+      <h2 style="font-size:24px;margin-bottom:10px;">{{ heading }}</h2>
+      <p style="color:var(--kd-muted);margin:0;">{{ body }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

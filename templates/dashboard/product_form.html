@@ -1,0 +1,39 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}New Product{% endif %} — Admin Studio{% endblock %}
+{% block content %}
+<h1 style="font-size:32px;margin-bottom:20px;">{% if product %}Edit: {{ product.name }}{% else %}Create New Product{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="panel">
+  {% csrf_token %}
+  <div class="grid-2" style="gap:16px;">
+    <div class="form-group"><label class="form-label">Product Name *</label><input type="text" name="name" value="{{ product.name|default:'' }}" required class="form-control"></div>
+    <div class="form-group"><label class="form-label">Odia Name (Optional)</label><input type="text" name="name_or" value="{{ product.name_or|default:'' }}" class="form-control"></div>
+    <div class="form-group"><label class="form-label">SKU *</label><input type="text" name="sku" value="{{ product.sku|default:'' }}" required class="form-control"></div>
+    <div class="form-group"><label class="form-label">Collection *</label>
+      <select name="category" class="form-control">
+        {% for c in categories %}<option value="{{ c.id }}" {% if product and product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Base Price (₹) *</label><input type="number" step="0.01" name="base_price" value="{{ product.base_price|default:'999.00' }}" required class="form-control"></div>
+    <div class="form-group"><label class="form-label">Discount Price (₹)</label><input type="number" step="0.01" name="discount_price" value="{{ product.discount_price|default:'' }}" class="form-control"></div>
+    <div class="form-group"><label class="form-label">Purchase Cost (₹)</label><input type="number" step="0.01" name="purchase_cost" value="{{ product.purchase_cost|default:'0.00' }}" class="form-control"></div>
+    <div class="form-group"><label class="form-label">Material</label><input type="text" name="material" value="{{ product.material|default:'' }}" class="form-control"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Short Description</label><input type="text" name="short_description" value="{{ product.short_description|default:'' }}" class="form-control"></div>
+  <div class="form-group"><label class="form-label">Full Description *</label><textarea name="description" rows="4" required class="form-control">{{ product.description|default:'' }}</textarea></div>
+  <div class="form-group"><label class="form-label">Upload Product Images (Multiple)</label><input type="file" name="images" multiple accept="image/*" class="form-control"></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 22px;">
+    <label><input type="checkbox" name="is_active" {% if not product or product.is_active %}checked{% endif %}> Active</label>
+    <label><input type="checkbox" name="is_featured" {% if product and product.is_featured %}checked{% endif %}> Featured</label>
+    <label><input type="checkbox" name="is_bestseller" {% if product and product.is_bestseller %}checked{% endif %}> Bestseller</label>
+    <label><input type="checkbox" name="is_new_arrival" {% if not product or product.is_new_arrival %}checked{% endif %}> New Arrival</label>
+  </div>
+  <h3 style="font-size:20px;margin:18px 0 10px;">Quick Add Variant</h3>
+  <div class="grid-4" style="gap:12px;margin-bottom:20px;">
+    <input type="text" name="new_variant_sku" placeholder="Variant SKU" class="form-control">
+    <input type="text" name="new_variant_size" placeholder="Size (e.g. M, 9 Inch)" class="form-control">
+    <input type="text" name="new_variant_colour" placeholder="Colour" class="form-control">
+    <input type="number" name="new_variant_stock" placeholder="Stock Qty" class="form-control">
+  </div>
+  <button type="submit" class="btn btn-primary">Save Product</button>
+</form>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load kalia_tags %}
+{% block title %}My Account — KALIA DORI{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:28px;">
+      <div>
+        <span class="eyebrow">PATRON ACCOUNT</span>
+        <h1 class="section-title">Namaste, {{ user.first_name|default:user.username }}</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'accounts:orders' %}" class="btn btn-outline btn-sm">All Orders</a>
+        <a href="{% url 'accounts:wishlist' %}" class="btn btn-outline btn-sm">Wishlist</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="panel">
+        <h2 style="font-size:26px;margin-bottom:18px;">Profile &amp; Preferences</h2>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" value="{{ form.phone.value|default:'' }}" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Language</label>
+            <select name="preferred_language" class="form-control">
+              <option value="en" {% if user.preferred_language == 'en' %}selected{% endif %}>English</option>
+              <option value="or" {% if user.preferred_language == 'or' %}selected{% endif %}>ଓଡ଼ିଆ (Odia)</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;margin-bottom:18px;font-size:14px;">
+            <input type="checkbox" name="is_newsletter_subscribed" {% if user.is_newsletter_subscribed %}checked{% endif %}>
+            Receive KALIA DORI Puri Atelier dispatches
+          </label>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="panel bg-beige" style="margin-bottom:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="font-size:24px;margin:0;">Saved Addresses</h2>
+            <a href="{% url 'accounts:address_create' %}" class="btn btn-outline btn-sm">+ Add Address</a>
+          </div>
+          {% for addr in addresses %}
+          <div style="padding:14px;background:var(--kd-cream);border:1px solid var(--kd-border);margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+              <div>
+                <strong>{{ addr.full_name }}</strong> ({{ addr.get_address_type_display }})
+                {% if addr.is_default_shipping %}<span class="badge badge-gold" style="margin-left:6px;">Default</span>{% endif %}
+                <div style="font-size:13px;color:var(--kd-muted);margin-top:4px;">
+                  {{ addr.address_line_1 }}{% if addr.address_line_2 %}, {{ addr.address_line_2 }}{% endif %}<br>
+                  {{ addr.city }}, {{ addr.state }} — {{ addr.pincode }} · {{ addr.phone }}
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <a href="{% url 'accounts:address_edit' addr.id %}" class="btn btn-outline btn-sm">Edit</a>
+                <form method="post" action="{% url 'accounts:address_delete' addr.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline btn-sm">Delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p style="color:var(--kd-muted);margin:0;">No saved addresses yet.</p>
+          {% endfor %}
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="font-size:24px;margin:0;">Recent Orders</h2>
+            <a href="{% url 'accounts:orders' %}" style="font-size:13px;color:var(--kd-gold);">View all →</a>
+          </div>
+          {% for ord in recent_orders %}
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--kd-border);font-size:14px;">
+            <div>
+              <a href="{% url 'orders:order_detail' ord.order_number %}" style="font-weight:600;color:var(--kd-gold);">{{ ord.order_number }}</a>
+              <div style="font-size:12px;color:var(--kd-muted);">{{ ord.created_at|date:"d M Y" }} · {{ ord.get_status_display }}</div>
+            </div>
+            <strong>{{ ord.total_amount|inr }}</strong>
+          </div>
+          {% empty %}
+          <p style="color:var(--kd-muted);margin:0;">No orders placed yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
