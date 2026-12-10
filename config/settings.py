@@ -13,7 +13,7 @@ SECRET_KEY = config(
     default="dev-insecure-local-key-change-in-production-9f8e7d6c5b4a3210",
 )
 DEBUG = config("DJANGO_DEBUG", default=True, cast=bool)
-SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
+SITE_URL = os.environ.get("SITE_URL",  "http://localhost:8000")
 ALLOWED_HOSTS = config(
     "DJANGO_ALLOWED_HOSTS",
     default="localhost,127.0.0.1,testserver,kaliadorii-production.up.railway.app",
