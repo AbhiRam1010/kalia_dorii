@@ -13,13 +13,23 @@ SECRET_KEY = config(
     default="dev-insecure-local-key-change-in-production-9f8e7d6c5b4a3210",
 )
 DEBUG = config("DJANGO_DEBUG", default=True, cast=bool)
-ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1,testserver", cast=Csv())
-CSRF_TRUSTED_ORIGINS = config(
-    "CSRF_TRUSTED_ORIGINS",
-    default="http://localhost:8000,http://127.0.0.1:8000",
+
+ALLOWED_HOSTS = config(
+    "DJANGO_ALLOWED_HOSTS",
+    default="localhost,127.0.0.1,testserver,kaliadorii-production.up.railway.app",
     cast=Csv(),
 )
-SITE_URL = config("SITE_URL", default="http://127.0.0.1:8000").rstrip("/")
+
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default=(
+        "http://localhost:8000,"
+        "http://127.0.0.1:8000,"
+        "https://kaliadorii-production.up.railway.app"
+    ),
+    cast=Csv(),
+)
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
